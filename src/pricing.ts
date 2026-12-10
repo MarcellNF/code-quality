@@ -1,44 +1,27 @@
-import type { Item } from "./types";
+import type { CustomerType, Item } from "./types";
+import { COUPON_VALUES } from "./coupon";
 
-export function calc(i: Item[], t: string, c?: string): number {
-  let tot = 0;
-  for (let x = 0; x < i.length; x++) {
-    tot = tot + i[x].price * i[x].quantity;
-  }
-  // TODO: remove the old discount logic
-  // if (t == "vip") { tot = tot * 0.8 }
-  if (t === "vip") {
-    if (c === "SAVE10") {
-      tot = tot * 0.85 - 10;
-      if (tot < 0) {
-        tot = 0;
-      }
-    } else {
-      tot = tot * 0.85;
-    }
-  } else if (t === "member") {
-    if (c === "SAVE10") {
-      tot = tot * 0.95 - 10;
-      if (tot < 0) {
-        tot = 0;
-      }
-    } else {
-      tot = tot * 0.95;
-    }
-  } else {
-    if (c === "SAVE10") {
-      tot = tot - 10;
-      if (tot < 0) {
-        tot = 0;
-      }
-    } else {
-      tot = tot;
-    }
-  }
-  if (tot < 50) {
-    tot = tot + 4.99;
-  } else {
-    tot = tot + 0;
-  }
-  return Math.round(tot * 100) / 100;
+const DISCOUNT_RATES: Record<CustomerType, number> = {
+  regular: 0,
+  member: 0.05,
+  vip: 0.15
+}
+
+const FREE_SHIPPING: number = 50;
+const SHIPPING_COST: number = 4.99;
+
+function calcSubTotal(items: Item[]): number {
+  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+
+function applyCoupon(amount: number, couponCode: string): number {
+  const couponValue = COUPON_VALUES.get(couponCode) ?? 0
+  return Math.max(0, amount - couponValue);
+}
+
+export function calcTotal(items: Item[], customerType: CustomerType, couponCode: string): number {
+  const discounted = calcSubTotal(items) * (1 - DISCOUNT_RATES[customerType]);
+  const total = applyCoupon(discounted, couponCode);
+  const shipping = total < FREE_SHIPPING ? SHIPPING_COST : 0;
+  return total + shipping;
 }
