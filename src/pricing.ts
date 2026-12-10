@@ -19,7 +19,7 @@ function applyCoupon(amount: number, couponCode: string): number {
   return Math.max(0, amount - couponValue);
 }
 
-function calcTotal(items: Item[], customerType: CustomerType, couponCode: string): number {
+export function calcTotal(items: Item[], customerType: CustomerType, couponCode: string): number {
   const discounted = calcSubTotal(items) * (1 - DISCOUNT_RATES[customerType]);
   const total = applyCoupon(discounted, couponCode);
   const shipping = total < FREE_SHIPPING ? SHIPPING_COST : 0;
