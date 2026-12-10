@@ -1,4 +1,4 @@
-import { randomInt } from "crypto";
+import { randomInt } from "node:crypto";
 
 export const COUPON_VALUES: ReadonlyMap<string, number> = new Map([
   ["SAVE10", 10],
