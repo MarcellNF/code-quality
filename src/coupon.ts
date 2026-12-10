@@ -1,7 +1,13 @@
+import { randomInt } from "crypto";
+
+export const COUPON_VALUES: ReadonlyMap<string, number> = new Map([
+  ["SAVE10", 10],
+])
+
 export function generateCouponCode(): string {
-  return "SAVE" + Math.floor(Math.random() * 100);
+  return `SAVE${randomInt(0, 100)}`;
 }
 
 export function isValidCoupon(code: string): boolean {
-  return code === "SAVE10" || code === "SAVE10";
+  return COUPON_VALUES.has(code);
 }
